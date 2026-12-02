@@ -1,10 +1,3 @@
-# Entry point / CLI wiring. BUILD THIS FILE LAST.
-#
-# It has almost no logic of its own — it parses args, assembles the
-# pieces you already built (dataset, target, evaluators, runner,
-# reporter) and calls them in order. If you find yourself writing real
-# logic here, it probably belongs in one of the other modules instead.
-
 import asyncio
 import argparse
 import json
@@ -42,7 +35,6 @@ def build_evaluators() -> Dict[str, BaseEvaluator]:
         ),
     }
 
-    # Only register LLM judge if Gemini key is available
     if settings.gemini_api_key:
         judge_target = GeminiTarget(
             model_name=settings.gemini_judge_model,
@@ -103,9 +95,7 @@ async def main():
                 "system_prompt": args.system_prompt,
                 "kwargs": {"api_key": settings.groq_api_key, "base_url": settings.groq_base_url},
                 "max_concurrent": 1,
-                
             },
-            # Add more models here manually or load from a JSON config
         ]
         comp = ModelComparison(args.dataset, evaluators)
         await comp.compare(compare_configs)
